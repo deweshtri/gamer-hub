@@ -4,37 +4,76 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Gamer Hub - Free Browser Games</title>
-<meta name="description" content="Gamer Hub - a collection of free browser mini-games made by Atharv Tripathi. Play instantly, no download needed." />
+<meta name="description" content="Gamer Hub - 20+ free browser mini-games and creative apps made by Atharv Tripathi. Play instantly, no download. Clicker, platformer, music visualizer, drawing app and more." />
+<meta name="theme-color" content="#0a0b16" />
 <link rel="stylesheet" href="style.css" />
-<style>
-  body { min-height: 100vh; }
-  .featured { display: flex; align-items: center; gap: 1.2em; max-width: 1060px; margin: 1.2em auto 0; padding: 1.1em 1.4em; text-decoration: none; color: #fff;
-    background: linear-gradient(135deg, #3f8f2f 0%, #5fbf3a 45%, #8a5a2b 100%); border: 4px solid #2a1a0a; border-radius: 6px;
-    box-shadow: 0 10px 0 rgba(13,27,42,0.25), 0 18px 30px rgba(13,27,42,0.3); transition: transform 0.15s ease; }
-  .featured:hover { transform: translateY(-4px); }
-  .featured .ico { font-size: 3.4rem; filter: drop-shadow(3px 4px 0 rgba(0,0,0,0.35)); }
-  .featured .tag { display: inline-block; font-size: 0.75rem; font-weight: bold; letter-spacing: 2px; background: #ffcc33; color: #2a1a0a; padding: 0.2em 0.6em; border-radius: 3px; }
-  .featured h3 { margin: 0.25em 0; font-size: clamp(1.3rem, 3.5vw, 2rem); letter-spacing: 2px; text-shadow: 3px 3px 0 #2a1a0a; }
-  .featured p { margin: 0; opacity: 0.95; text-shadow: 1px 1px 0 #2a1a0a; }
-  @media (max-width: 1100px) { .featured { margin-left: 1.2em; margin-right: 1.2em; } }
-</style>
+<link rel="stylesheet" href="hub.css" />
 </head>
-<body>
-  <div class="hub-header">
-    <h1>GAMER HUB</h1>
-    <h2>Pick a game and play instantly &mdash; no download needed</h2>
+<body class="modern" data-theme="dark">
+<div class="wrap">
+
+  <div class="hub-top">
+    <h1 class="hub-logo"><span class="dot"></span><span class="g">GAMER HUB</span></h1>
+    <span class="sp"></span>
+    <button class="iconbtn" id="themeBtn" onclick="__toggleTheme()">☀️ Light</button>
   </div>
+  <p class="hub-sub">20+ games &amp; creative apps &mdash; play instantly, no download needed.</p>
+
+  <input class="hub-search" id="search" type="search" placeholder="🔎 Search games..." aria-label="Search games" />
+
+  <a class="daily" id="daily" href="#">
+    <div class="ico">🎯</div>
+    <div>
+      <span class="tag">TODAY'S CHALLENGE</span>
+      <h3>Daily pick</h3>
+      <p>A new game to try every day.</p>
+    </div>
+    <span class="go">Play →</span>
+  </a>
+
+  <div class="ach-head">
+    <h2>🏅 Achievements</h2>
+    <span class="count" id="achCount"></span>
+  </div>
+  <div class="ach-row" id="achRow"></div>
 
   <a class="featured" href="blockcraft.html">
     <div class="ico">⛏️</div>
     <div>
-      <span class="tag">NEW · 3D WORLD</span>
+      <span class="tag">FEATURED · 3D WORLD</span>
       <h3>BLOCKCRAFT</h3>
       <p>Mine, craft and build in a 3D block world. Survive the night or build freely in creative mode.</p>
     </div>
   </a>
 
+  <h2 class="sec-title">🕹️ All Games &amp; Apps</h2>
   <div class="game-grid">
+
+    <a class="game-card" href="star-forge.html">
+      <span class="newtag">NEW</span>
+      <div class="emoji">⭐</div>
+      <h3>Star Forge</h3>
+      <p>Tap the core, build generators, go Supernova. Addictive cosmic idle clicker.</p>
+    </a>
+    <a class="game-card" href="neon-runner.html">
+      <span class="newtag">NEW</span>
+      <div class="emoji">🏃</div>
+      <h3>Neon Runner</h3>
+      <p>A glowing 2D platformer. Run, jump, grab coins and stomp bugs across 3 levels.</p>
+    </a>
+    <a class="game-card" href="visualizer.html">
+      <span class="newtag">NEW</span>
+      <div class="emoji">🎵</div>
+      <h3>Music Visualizer</h3>
+      <p>Play a song and watch it turn into animated visuals. Pick styles and colours.</p>
+    </a>
+    <a class="game-card" href="draw.html">
+      <span class="newtag">NEW</span>
+      <div class="emoji">🎨</div>
+      <h3>Draw Studio</h3>
+      <p>Neon brushes, undo, and a gallery that saves your art on your device.</p>
+    </a>
+
     <a class="game-card" href="sky-jumper.html">
       <div class="emoji">🐤</div>
       <h3>Sky Jumper</h3>
@@ -120,21 +159,11 @@
       <h3>Island Survivor</h3>
       <p>Gather, build shelters and survive 10 deadly nights.</p>
     </a>
-  </div>
 
-  <div class="banner-row">
-    <div class="coming-soon-banner">
-      <div class="emoji">✨</div>
-      <h3>More Games Coming Soon</h3>
-      <p>Stay tuned for new additions to the arcade.</p>
-    </div>
-    <div class="coming-soon-banner">
-      <div class="emoji">🔧</div>
-      <h3>Games Updating</h3>
-      <p>Existing games are being upgraded for a better experience.</p>
-    </div>
   </div>
+</div>
 
-  <div class="credit">Made by Atharv Tripathi</div>
+<footer class="modern">Made with 💜 by <b>Atharv Tripathi</b> &middot; All games free &amp; saved on your device</footer>
+<script src="hub.js"></script>
 </body>
 </html>

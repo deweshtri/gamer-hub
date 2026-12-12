@@ -1,0 +1,89 @@
+/* Modern theme + polish pack for Gamer Hub. Loaded after style.css; authoritative for the hub page (body.modern). */
+:root{
+  --bg:#0a0b16; --bg2:#121530; --card:rgba(22,26,52,.72); --card-hi:rgba(30,36,74,.9);
+  --text:#eef0ff; --muted:#99a0cc; --border:rgba(255,255,255,.1);
+  --accent:#6ad0ff; --accent2:#b06bff; --gold:#ffd36b; --good:#5dff9e;
+  --shadow:0 14px 40px rgba(0,0,0,.45);
+}
+body.modern[data-theme="light"]{
+  --bg:#eef1fb; --bg2:#dfe5ff; --card:rgba(255,255,255,.82); --card-hi:#fff;
+  --text:#141a33; --muted:#5a6390; --border:rgba(20,26,60,.12);
+  --accent:#1f7fd0; --accent2:#8b3ad0; --gold:#c98a00; --good:#1aa35a; --shadow:0 12px 34px rgba(60,70,130,.2);
+}
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&family=Inter:wght@400;500;600&display=swap');
+
+body.modern{
+  margin:0; min-height:100vh; color:var(--text);
+  font-family:'Inter',system-ui,-apple-system,Segoe UI,Arial,sans-serif;
+  background:
+    radial-gradient(1200px 700px at 80% -10%, rgba(106,208,255,.14), transparent 60%),
+    radial-gradient(1000px 600px at 0% 10%, rgba(176,107,255,.14), transparent 55%),
+    linear-gradient(160deg, var(--bg), var(--bg2));
+  background-attachment:fixed;
+}
+body.modern .wrap{ max-width:1180px; margin:0 auto; padding:0 18px 48px; }
+
+/* ---- top bar ---- */
+.hub-top{ display:flex; align-items:center; gap:14px; padding:20px 4px 10px; }
+.hub-logo{ font-family:'Outfit',sans-serif; font-weight:800; font-size:clamp(1.5rem,5vw,2.4rem); letter-spacing:.5px; margin:0; display:flex; align-items:center; gap:.4em; }
+.hub-logo .g{ background:linear-gradient(90deg,var(--accent),var(--accent2)); -webkit-background-clip:text; background-clip:text; color:transparent; }
+.hub-logo .dot{ width:12px; height:12px; border-radius:50%; background:var(--good); box-shadow:0 0 12px var(--good); animation:blip 1.6s infinite; }
+@keyframes blip{ 50%{ opacity:.4 } }
+.hub-top .sp{ flex:1; }
+.iconbtn{ font:inherit; cursor:pointer; color:var(--text); background:var(--card); border:1px solid var(--border); border-radius:14px; padding:10px 14px; font-weight:600; backdrop-filter:blur(8px); display:inline-flex; align-items:center; gap:7px; }
+.iconbtn:hover{ border-color:var(--accent); }
+.hub-sub{ color:var(--muted); margin:0 4px 16px; font-size:clamp(.95rem,2.6vw,1.1rem); }
+
+/* ---- search ---- */
+.hub-search{ width:100%; font:inherit; font-size:1rem; padding:13px 16px; border-radius:16px; border:1px solid var(--border); background:var(--card); color:var(--text); margin-bottom:18px; }
+.hub-search::placeholder{ color:var(--muted); }
+
+/* ---- daily challenge ---- */
+.daily{ display:flex; align-items:center; gap:16px; padding:16px 20px; border-radius:20px; text-decoration:none; color:#06101f; margin-bottom:16px;
+  background:linear-gradient(100deg,var(--gold),#ff9a3c 70%,var(--accent2)); box-shadow:var(--shadow); position:relative; overflow:hidden; }
+.daily:hover{ transform:translateY(-2px); } .daily{ transition:transform .15s; }
+.daily .ico{ font-size:2.6rem; filter:drop-shadow(0 3px 5px rgba(0,0,0,.25)); }
+.daily .tag{ font-size:.72rem; font-weight:800; letter-spacing:2px; background:rgba(0,0,0,.25); color:#fff; padding:3px 9px; border-radius:99px; }
+.daily h3{ margin:4px 0 2px; font-family:'Outfit',sans-serif; font-size:clamp(1.1rem,3.4vw,1.5rem); }
+.daily p{ margin:0; font-weight:600; opacity:.9; }
+.daily .go{ margin-left:auto; font-weight:800; white-space:nowrap; }
+
+/* ---- achievements ---- */
+.ach-head{ display:flex; align-items:center; gap:10px; margin:22px 4px 10px; }
+.ach-head h2{ font-family:'Outfit',sans-serif; margin:0; font-size:1.2rem; }
+.ach-head .count{ color:var(--muted); font-size:.9rem; }
+.ach-row{ display:flex; gap:10px; overflow-x:auto; padding:4px 4px 10px; }
+.badge{ flex:0 0 auto; width:96px; text-align:center; padding:12px 8px; border-radius:16px; background:var(--card); border:1px solid var(--border); opacity:.42; filter:grayscale(.7); transition:.2s; }
+.badge.on{ opacity:1; filter:none; border-color:var(--accent); box-shadow:0 0 20px rgba(106,208,255,.2); }
+.badge .ico{ font-size:1.9rem; } .badge .nm{ font-size:.72rem; margin-top:4px; color:var(--muted); } .badge.on .nm{ color:var(--text); }
+
+/* ---- featured ---- */
+.featured{ display:flex; align-items:center; gap:18px; padding:20px 24px; border-radius:22px; text-decoration:none; color:#fff; margin:6px 0 20px;
+  background:linear-gradient(120deg,#1f7a3a,#2fae55 45%,#6a4bbf); border:1px solid var(--border); box-shadow:var(--shadow); transition:transform .15s; }
+.featured:hover{ transform:translateY(-3px); }
+.featured .ico{ font-size:3.4rem; filter:drop-shadow(2px 4px 0 rgba(0,0,0,.3)); }
+.featured .tag{ display:inline-block; font-size:.72rem; font-weight:800; letter-spacing:2px; background:var(--gold); color:#2a1a0a; padding:3px 9px; border-radius:99px; }
+.featured h3{ margin:6px 0 4px; font-family:'Outfit',sans-serif; font-size:clamp(1.3rem,4vw,2rem); }
+.featured p{ margin:0; opacity:.95; }
+
+/* ---- grid + cards ---- */
+.sec-title{ font-family:'Outfit',sans-serif; margin:20px 4px 12px; font-size:1.3rem; }
+.game-grid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(210px,1fr)); gap:16px; }
+.game-card{ position:relative; display:flex; flex-direction:column; gap:6px; padding:18px; border-radius:20px; text-decoration:none; color:var(--text);
+  background:var(--card); border:1px solid var(--border); box-shadow:var(--shadow); backdrop-filter:blur(10px); transition:transform .15s, border-color .15s, background .15s; overflow:hidden; }
+.game-card::before{ content:""; position:absolute; inset:0 0 auto 0; height:3px; background:linear-gradient(90deg,var(--accent),var(--accent2)); opacity:0; transition:.2s; }
+.game-card:hover{ transform:translateY(-5px); border-color:var(--accent); background:var(--card-hi); }
+.game-card:hover::before{ opacity:1; }
+.game-card .emoji{ font-size:2.6rem; width:64px; height:64px; display:grid; place-items:center; border-radius:16px; background:linear-gradient(140deg,rgba(106,208,255,.16),rgba(176,107,255,.16)); }
+.game-card h3{ font-family:'Outfit',sans-serif; margin:6px 0 0; font-size:1.12rem; }
+.game-card p{ margin:0; color:var(--muted); font-size:.85rem; line-height:1.45; flex:1; }
+.game-card .newtag{ position:absolute; top:12px; right:12px; font-size:.64rem; font-weight:800; letter-spacing:1px; background:var(--good); color:#06240f; padding:3px 8px; border-radius:99px; }
+.game-card .played{ position:absolute; top:12px; right:12px; font-size:.9rem; }
+.stars{ display:flex; gap:2px; margin-top:4px; }
+.stars span{ font-size:1rem; cursor:pointer; filter:grayscale(1) opacity(.5); transition:.1s; line-height:1; }
+.stars span.lit{ filter:none; }
+.stars:hover span{ filter:grayscale(.3) opacity(.7); }
+.hidden{ display:none; }
+
+footer.modern{ text-align:center; color:var(--muted); font-size:.85rem; padding:26px 0 40px; }
+footer.modern a{ color:var(--accent); }

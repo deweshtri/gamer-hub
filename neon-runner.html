@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<script src="pause.js?v=2"></script>
+<script src="music.js?v=1" data-theme="ninja"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no" />
+<title>Gamer Hub - Neon Runner</title>
+<meta name="description" content="Neon Runner - a glowing 2D platformer. Run, jump, grab coins, stomp bugs and reach the flag across 3 levels. Made by Atharv Tripathi." />
+<link rel="stylesheet" href="style.css" />
+<style>
+  body{ margin:0; min-height:100vh; min-height:100dvh; overflow:hidden; color:#eef0ff; display:flex; flex-direction:column; align-items:center;
+    background:linear-gradient(180deg,#0a0b22,#1a1040 60%,#2a1550); }
+  .topbar{ width:100%; } .topbar h1{ color:#fff; text-shadow:0 0 12px rgba(176,107,255,.6); } .topbar .back-link{ background:rgba(255,255,255,.14); color:#fff; }
+  .hud{ display:flex; gap:1.4em; font-weight:800; font-size:clamp(.95rem,3.4vw,1.3rem); padding:2px 0 4px; flex-wrap:wrap; justify-content:center; }
+  .hud .c{ color:#ffd36b; } .hud .l{ color:#ff6b7a; } .hud .lv{ color:#6ad0ff; }
+  .wrap{ flex:1; width:100%; display:flex; align-items:center; justify-content:center; padding:4px; min-height:0; }
+  #game{ background:#0a0b22; border-radius:12px; box-shadow:0 10px 40px rgba(176,107,255,.25); max-width:100%; max-height:100%; touch-action:none; }
+  .controls{ display:flex; justify-content:space-between; width:100%; max-width:760px; padding:6px 10px calc(10px + env(safe-area-inset-bottom)); gap:10px; }
+  .pad{ display:flex; gap:10px; }
+  .cbtn{ width:64px; height:64px; border-radius:16px; border:1px solid rgba(255,255,255,.18); background:rgba(255,255,255,.08); color:#fff; font-size:1.6rem; display:grid; place-items:center; user-select:none; -webkit-user-select:none; touch-action:none; }
+  .cbtn:active{ background:rgba(106,208,255,.3); }
+  #jump{ width:88px; background:rgba(176,107,255,.18); }
+  .overlay{ position:fixed; inset:0; z-index:9; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; text-align:center; padding:20px;
+    background:radial-gradient(600px 400px at 50% 40%, rgba(176,107,255,.18), rgba(10,11,34,.92)); }
+  .overlay.hidden{ display:none; }
+  .overlay h2{ font-size:clamp(1.6rem,6vw,3rem); margin:0; text-shadow:0 0 18px rgba(106,208,255,.5); }
+  .overlay p{ color:#c9cdf0; max-width:420px; margin:0; }
+  .big{ font:inherit; font-weight:800; font-size:1.1rem; padding:13px 26px; border-radius:16px; border:none; cursor:pointer; color:#1a0a2a;
+    background:linear-gradient(90deg,#6ad0ff,#b06bff); box-shadow:0 10px 30px rgba(176,107,255,.4); }
+  .keys{ font-size:.85rem; color:#99a0cc; }
+  @media (hover:hover) and (pointer:fine){ .controls{ display:none; } }
+</style>
+</head>
+<body>
+<div class="topbar">
+  <a class="back-link" href="index.html">← HUB</a>
+  <h1>🏃 NEON RUNNER</h1>
+  <span class="spacer"></span>
+</div>
+<div class="hud">
+  <span>Level <span class="lv" id="lv">1</span></span>
+  <span>🪙 <span class="c" id="coins">0</span></span>
+  <span>❤️ <span class="l" id="lives">3</span></span>
+</div>
+<div class="wrap"><canvas id="game" width="800" height="450"></canvas></div>
+<div class="controls">
+  <div class="pad">
+    <div class="cbtn" id="left">◀</div>
+    <div class="cbtn" id="right">▶</div>
+  </div>
+  <div class="cbtn" id="jump">⤒</div>
+</div>
+
+<div class="overlay" id="overlay">
+  <h2 id="oTitle">🏃 NEON RUNNER</h2>
+  <p id="oText">Run and jump through 3 glowing levels. Grab coins, stomp the bugs, and reach the flag 🚩</p>
+  <button class="big" id="oBtn">▶ PLAY</button>
+  <div class="keys">Keyboard: ◀ ▶ arrows or A / D &nbsp;·&nbsp; Jump: ↑ / W / Space &nbsp;·&nbsp; On phone, use the buttons below</div>
+</div>
+
+<script>
+// Neon Runner — a tile-based 2D platformer. Tiles: = ground, # brick, - platform, o coin, x spike, ^ spring,
+// e bug (patrols, stompable), F flag (goal), P player start. Camera scrolls; keyboard + on-screen controls.
+const cv = document.getElementById('game'), ctx = cv.getContext('2d');
+const T = 40;                      // tile size in world units
+const LEVELS = [
+`
+
+
+
+            o o                              o o
+          #####           ^            o   #######
+                        =====         ###                F
+     o                                          o o      =
+   #####        o   e          x x       e              ===
+P                #####       =======           #####   ======
+==========   ==========================   ====================
+==========   ==========================   ====================
+`,
+`
+
+                   o o o
+                 #########            o
+       o                            #####          e e                F
+     #####      e        ^      o            x    #######    o o      =
+                       ====    ####                         #####    ==
+  o        x x                              o o                     ===
+#####     =======     e     o     e       #######     ^           ===== =
+                    #####  #####  #####              ####       =========
+P
+====================   ==============   =====   ======================== =
+====================   ==============   =====   ======================== =
+`,
+`
+
+        o o o                      o o o                     o o o
+      #########                  #########                 #########             F
+  o                   e e e                    x x x                   e e        =
+#####    ^      o                 ^                     o        ^            #####
+        ###   #####    x x x    #####    o o o       #####     ###
+ o                    #######            #######                      x x x
+####     e e      o              e e                 o o      e e    #######   o o
+       #######  #####   ^      #######  ^     o    #######           =======  #####
+P                      ###                   ####
+==========   =================   ==========   ================   =================== =
+==========   =================   ==========   ================   =================== =
+`];
+
+let lvIndex = 0, level, cols, rows, player, cam, coins, bugs, particles, keys = {}, state = 'menu', lives = 3, totalCoins = 0, time = 0;
+function parseLevel(str) {
+  const lines = str.replace(/\n$/, '').split('\n').filter(l => l.length); rows = lines.length;
+  cols = Math.max(...lines.map(l => l.length));
+  level = lines.map(l => l.padEnd(cols, ' ').split(''));
+  coins = []; bugs = []; particles = [];
+  for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
+    const c = level[y][x];
+    if (c === 'P') { player = { x: x*T, y: y*T, w: 28, h: 36, vx: 0, vy: 0, grounded: false, face: 1, inv: 0 }; level[y][x] = ' '; }
+    else if (c === 'o') { coins.push({ x: x*T + T/2, y: y*T + T/2, got: false }); level[y][x] = ' '; }
+    else if (c === 'e') { bugs.push({ x: x*T, y: y*T + 8, w: 30, h: 30, vx: 1.3, alive: true }); level[y][x] = ' '; }
+  }
+  if (!player) player = { x: T, y: T, w: 28, h: 36, vx: 0, vy: 0, grounded: false, face: 1, inv: 0 };
+  cam = { x: 0 };
+}
+const solidAt = (wx, wy) => { const tx = Math.floor(wx/T), ty = Math.floor(wy/T); if (tx<0||ty<0||tx>=cols||ty>=rows) return false; return '=#'.includes(level[ty][tx]); };
+const platAt  = (wx, wy) => { const tx = Math.floor(wx/T), ty = Math.floor(wy/T); if (tx<0||ty<0||tx>=cols||ty>=rows) return false; return level[ty][tx] === '-'; };
+const hazardAt= (wx, wy) => { const tx = Math.floor(wx/T), ty = Math.floor(wy/T); if (tx<0||ty<0||tx>=cols||ty>=rows) return false; return level[ty][tx] === 'x'; };
+const springAt= (wx, wy) => { const tx = Math.floor(wx/T), ty = Math.floor(wy/T); if (tx<0||ty<0||tx>=cols||ty>=rows) return false; return level[ty][tx] === '^'; };
+const flagAt  = (wx, wy) => { const tx = Math.floor(wx/T), ty = Math.floor(wy/T); if (tx<0||ty<0||tx>=cols||ty>=rows) return false; return level[ty][tx] === 'F'; };
+
+function startLevel(i) {
+  lvIndex = i; parseLevel(LEVELS[i]); state = 'play';
+  document.getElementById('lv').textContent = i + 1; document.getElementById('coins').textContent = totalCoins;
+  document.getElementById('overlay').classList.add('hidden');
+}
+function hurt() {
+  if (player.inv > 0) return;
+  lives--; document.getElementById('lives').textContent = Math.max(0, lives);
+  if (lives <= 0) { overlay('💀 GAME OVER', `You collected ${totalCoins} coins. Try again!`, '↻ RESTART', () => { lives = 3; totalCoins = 0; document.getElementById('lives').textContent = 3; startLevel(0); }); state = 'dead'; }
+  else { player.inv = 90; player.x = Math.max(player.x - 120, T); player.vx = 0; player.vy = 0; }
+}
+function overlay(title, text, btn, fn) {
+  const o = document.getElementById('overlay'); o.classList.remove('hidden');
+  document.getElementById('oTitle').textContent = title; document.getElementById('oText').textContent = text;
+  const b = document.getElementById('oBtn'); b.textContent = btn; b.onclick = fn;
+}
+
+// physics + update
+function update() {
+  if (state !== 'play') return;
+  time++;
+  const L = keys.left, R = keys.right, J = keys.jump;
+  const sp = 0.7, max = 5.2;
+  if (L) { player.vx -= sp; player.face = -1; } if (R) { player.vx += sp; player.face = 1; }
+  if (!L && !R) player.vx *= 0.8;
+  player.vx = Math.max(-max, Math.min(max, player.vx));
+  if (J && player.grounded) { player.vy = -12.6; player.grounded = false; }
+  if (!J && player.vy < -5) player.vy = -5;    // short hop when you release
+  player.vy = Math.min(16, player.vy + 0.65);
+
+  moveAxis('x'); moveAxis('y');
+  if (player.inv > 0) player.inv--;
+
+  // spikes & falling off
+  if (hazardAt(player.x + player.w/2, player.y + player.h - 4) || player.y > rows*T + 200) hurt();
+  if (springAt(player.x + player.w/2, player.y + player.h + 2)) { player.vy = -17; spawn(player.x+player.w/2, player.y+player.h, '#6ad0ff', 10); }
+
+  // coins
+  for (const c of coins) if (!c.got && Math.abs(c.x - (player.x+player.w/2)) < 26 && Math.abs(c.y - (player.y+player.h/2)) < 30) { c.got = true; totalCoins++; document.getElementById('coins').textContent = totalCoins; spawn(c.x, c.y, '#ffd36b', 8); }
+
+  // bugs
+  for (const b of bugs) {
+    if (!b.alive) continue;
+    b.x += b.vx;
+    if (solidAt(b.x + (b.vx>0?b.w+2:-2), b.y + b.h/2) || !solidAt(b.x + (b.vx>0?b.w+2:-2), b.y + b.h + 4)) b.vx *= -1;
+    b.y = Math.min(b.y + 4, snapFloor(b.x + b.w/2, b.y));
+    if (rectHit(player, b)) {
+      if (player.vy > 2 && player.y + player.h - b.y < 22) { b.alive = false; player.vy = -9; spawn(b.x+b.w/2, b.y, '#ff6bd0', 12); }
+      else hurt();
+    }
+  }
+  // flag reached
+  if (flagAt(player.x + player.w/2, player.y + player.h/2)) {
+    if (lvIndex < LEVELS.length - 1) { spawn(player.x, player.y, '#39ff14', 20); startLevel(lvIndex + 1); }
+    else { state = 'win'; overlay('🏆 YOU WIN!', `You beat all 3 levels with ${totalCoins} coins! Legend.`, '↻ PLAY AGAIN', () => { lives = 3; totalCoins = 0; document.getElementById('lives').textContent = 3; startLevel(0); }); }
+  }
+  // camera  cam.x = Math.max(0, Math.min(cols*T - 800, player.x - 320));
+  for (const p of particles) { p.x += p.vx; p.y += p.vy; p.vy += 0.3; p.life--; }
+  particles = particles.filter(p => p.life > 0);
+}
+function snapFloor(wx, wy) { let ty = Math.floor(wy/T); while (ty < rows && !'=#'.includes(level[ty][Math.floor(wx/T)]||' ')) ty++; return ty*T - 38; }
+function moveAxis(a) {
+  if (a === 'x') {
+    player.x += player.vx;
+    const dir = player.vx > 0 ? 1 : -1;
+    for (const ey of [4, player.h/2, player.h-4]) {
+      const edge = dir > 0 ? player.x + player.w : player.x;
+      if (solidAt(edge, player.y + ey)) { player.x = dir>0 ? Math.floor((edge)/T)*T - player.w - 0.1 : Math.floor(edge/T)*T + T + 0.1; player.vx = 0; }
+    }
+  } else {
+    player.y += player.vy; player.grounded = false;
+    if (player.vy >= 0) {
+      for (const ex of [4, player.w/2, player.w-4]) {
+        const foot = player.y + player.h;
+        if (solidAt(player.x + ex, foot) || (platAt(player.x+ex, foot) && player.vy>0 && (player.y+player.h-player.vy) <= Math.floor(foot/T)*T)) {
+          player.y = Math.floor(foot/T)*T - player.h - 0.1; player.vy = 0; player.grounded = true;
+        }
+      }
+    } else {
+      for (const ex of [4, player.w/2, player.w-4]) if (solidAt(player.x + ex, player.y)) { player.y = Math.floor(player.y/T)*T + T + 0.1; player.vy = 0; }
+    }
+  }
+}
+function rectHit(a, b) { return a.x < b.x+b.w && a.x+a.w > b.x && a.y < b.y+b.h && a.y+a.h > b.y; }
+function spawn(x, y, col, n) { for (let i=0;i<n;i++) particles.push({ x, y, vx:(Math.random()-.5)*5, vy:(Math.random()-.5)*5-2, life:24+Math.random()*16, col }); }
+
+// render
+function draw() {
+  const scaleX = cv.width/800, g = ctx; g.setTransform(1,0,0,1,0,0);
+  g.fillStyle = '#0a0b22'; g.fillRect(0,0,cv.width,cv.height);
+  // parallax glow hills
+  for (let i=0;i<3;i++){ g.fillStyle = `rgba(${60+i*20},${30},${90+i*30},.4)`; const off=-cam.x*(0.2+i*0.15); g.beginPath();
+    for(let x=-100;x<cv.width+100;x+=40){ g.lineTo(x, cv.height-60-i*30 + Math.sin((x-off)/120+i)*22); } g.lineTo(cv.width,cv.height); g.lineTo(0,cv.height); g.fill(); }
+  g.save(); g.scale(cv.width/800, cv.height/450); g.translate(-cam.x, 0);
+  const x0 = Math.floor(cam.x/T)-1, x1 = Math.ceil((cam.x+800)/T)+1;
+  for (let y=0;y<rows;y++) for (let x=Math.max(0,x0); x<Math.min(cols,x1); x++) {
+    const c = level[y][x]; if (c===' ') continue; const px=x*T, py=y*T;
+    if (c==='='||c==='#') { g.fillStyle = c==='#'?'#3a2a66':'#2a2250'; g.fillRect(px,py,T,T); g.fillStyle='rgba(106,208,255,.25)'; g.fillRect(px,py,T,4); g.strokeStyle='rgba(176,107,255,.25)'; g.strokeRect(px+.5,py+.5,T-1,T-1); }
+    else if (c==='-') { g.fillStyle='#6a4bbf'; g.fillRect(px,py+6,T,10); g.fillStyle='rgba(255,255,255,.3)'; g.fillRect(px,py+6,T,3); }
+    else if (c==='x') { g.fillStyle='#ff5a6a'; for(let s=0;s<3;s++){ g.beginPath(); g.moveTo(px+s*13+2,py+T); g.lineTo(px+s*13+8,py+T-18); g.lineTo(px+s*13+14,py+T); g.fill(); } }
+    else if (c==='^') { g.fillStyle='#39d98a'; g.fillRect(px+6,py+T-14,T-12,14); g.fillStyle='#8affcf'; g.fillRect(px+6,py+T-14,T-12,4); }
+    else if (c==='F') { g.strokeStyle='#cfd6ff'; g.lineWidth=3; g.beginPath(); g.moveTo(px+8,py+T); g.lineTo(px+8,py-T*2); g.stroke(); g.fillStyle='#39ff14'; g.beginPath(); g.moveTo(px+8,py-T*2); g.lineTo(px+T,py-T*1.5); g.lineTo(px+8,py-T); g.fill(); }
+  }
+  for (const c of coins) if (!c.got) { const r=9+Math.sin(time/6)*1.5; g.fillStyle='#ffd36b'; g.beginPath(); g.arc(c.x,c.y,r,0,6.3); g.fill(); g.fillStyle='rgba(255,255,255,.7)'; g.beginPath(); g.arc(c.x-3,c.y-3,3,0,6.3); g.fill(); }
+  for (const b of bugs) if (b.alive) { g.fillStyle='#ff6bd0'; g.beginPath(); g.ellipse(b.x+b.w/2,b.y+b.h/2,b.w/2,b.h/2,0,0,6.3); g.fill(); g.fillStyle='#fff'; g.fillRect(b.x+8,b.y+9,6,6); g.fillRect(b.x+b.w-14,b.y+9,6,6); g.fillStyle='#1a0a2a'; g.fillRect(b.x+10,b.y+11,3,3); g.fillRect(b.x+b.w-12,b.y+11,3,3); }
+  // player
+  if (!(player.inv>0 && Math.floor(time/4)%2)) {
+    g.fillStyle='#6ad0ff'; roundRect(g, player.x, player.y, player.w, player.h, 8); g.fill();
+    g.fillStyle='rgba(255,255,255,.9)'; const ex=player.face>0?player.w-13:5; g.fillRect(player.x+ex,player.y+9,8,8); g.fillStyle='#1a0a2a'; g.fillRect(player.x+ex+(player.face>0?3:2),player.y+11,3,4);
+    g.fillStyle='rgba(106,208,255,.4)'; g.fillRect(player.x-2,player.y+player.h-3,player.w+4,3);
+  }
+  for (const p of particles) { g.globalAlpha=Math.max(0,p.life/30); g.fillStyle=p.col; g.fillRect(p.x-2,p.y-2,4,4); } g.globalAlpha=1;
+  g.restore();
+}
+function roundRect(g,x,y,w,h,r){ g.beginPath(); g.moveTo(x+r,y); g.arcTo(x+w,y,x+w,y+h,r); g.arcTo(x+w,y+h,x,y+h,r); g.arcTo(x,y+h,x,y,r); g.arcTo(x,y,x+w,y,r); g.closePath(); }
+
+function fit() { const w = Math.min(innerWidth-8, (document.querySelector('.wrap').clientHeight)*800/450, 900); cv.style.width = w+'px'; cv.style.height = w*450/800+'px'; }
+addEventListener('resize', fit);
+function loop() { requestAnimationFrame(loop); update(); draw(); }
+
+// input
+const setKey = (k, v) => keys[k] = v;
+addEventListener('keydown', e => { const k = e.key.toLowerCase(); if (['arrowleft','a'].includes(k)) setKey('left',1); if (['arrowright','d'].includes(k)) setKey('right',1); if (['arrowup','w',' '].includes(k)) { setKey('jump',1); e.preventDefault(); } });
+addEventListener('keyup', e => { const k = e.key.toLowerCase(); if (['arrowleft','a'].includes(k)) setKey('left',0); if (['arrowright','d'].includes(k)) setKey('right',0); if (['arrowup','w',' '].includes(k)) setKey('jump',0); });
+function hold(id, k) { const el = document.getElementById(id); const on=e=>{e.preventDefault(); setKey(k,1);}; const off=e=>{e.preventDefault(); setKey(k,0);};
+  el.addEventListener('pointerdown',on); el.addEventListener('pointerup',off); el.addEventListener('pointerleave',off); el.addEventListener('pointercancel',off); }
+hold('left','left'); hold('right','right'); hold('jump','jump');
+
+document.getElementById('oBtn').onclick = () => { lives = 3; totalCoins = 0; document.getElementById('lives').textContent = 3; startLevel(0); };
+parseLevel(LEVELS[0]); fit(); loop();
+</script>
+<link rel="stylesheet" href="landscape.css" />
+</body>
+</html>

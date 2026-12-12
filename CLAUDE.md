@@ -13,7 +13,7 @@ then open http://localhost:8000/
 - Live site: https://deweshtri.github.io/gamer-hub/ (GitHub Pages, branch `main`, root)
 
 ## Games
-`index.html` (hub) links to: `sky-jumper.html`, `snake.html`, `tictactoe.html`, `whackamole.html`, `memory.html`, `penalty.html`, `pong.html`, `rps.html`, `zombie-survival.html`, `neon-drift.html`, `ninja-dash.html`, `tower-defense.html`, `cube-rush.html`, `cyber-heist.html`, `fishing-frenzy.html`, `astro-blaster.html`, `dungeon-crawler.html`, `island-survivor.html`
+`index.html` (hub) links to: `sky-jumper.html`, `snake.html`, `tictactoe.html`, `whackamole.html`, `memory.html`, `penalty.html`, `pong.html`, `rps.html`, `zombie-survival.html`, `neon-drift.html`, `ninja-dash.html`, `tower-defense.html`, `star-forge.html`, `neon-runner.html`, `cube-rush.html`, `cyber-heist.html`, `fishing-frenzy.html`, `astro-blaster.html`, `dungeon-crawler.html`, `island-survivor.html`
 
 **Blockcraft** (`blockcraft.html`) is a 3D block-building sandbox (Three.js, first-person, survival + creative, world saved in `localStorage` key `gamerhub_blockcraft`). It's linked from a separate featured banner at the top of the hub rather than a grid card. Original name/textures/mobs — keep it distinct from Minecraft (see the trademark note below).
 
@@ -50,3 +50,9 @@ Same idea for games inspired by trademarked titles: Cube Rush is a Geometry Dash
 - `sitemap.xml` and `robots.txt` added and submitted
 - Individual pages submitted via URL Inspection → Request Indexing
 - Check `site:deweshtri.github.io` in Google to see current indexing progress before assuming setup needs to be redone
+
+## Polish pack & modern theme (hub)
+`index.html` uses a modern dark/light theme from `hub.css` (loaded after `style.css`) plus `hub.js`, which adds: a dark/light toggle (saved in `localStorage` `gamerhub_theme`), per-game ⭐ ratings (`gamerhub_ratings`, the visitor's own), a daily challenge banner (picks a game from the date), achievement badges (based on games opened, tracked in `gamerhub_played`), and a search filter. `hub.js` reads the static `.game-card` links already in the HTML (keep them server-rendered for SEO) and enhances them.
+
+## Creative apps (not arcade games)
+`visualizer.html` (music visualizer, Web Audio AnalyserNode, plays the user's own file or mic — no `music.js`) and `draw.html` (Draw Studio, neon brushes + a gallery saved in `localStorage` `gamerhub_draw_gallery`) are apps, linked from the hub grid. They use `style.css` + `landscape.css` and the shared topbar, but not `pause.js`/`music.js`. `star-forge.html` (idle clicker) and `neon-runner.html` (tile-based platformer) are full games and follow the usual pause/music/landscape conventions.

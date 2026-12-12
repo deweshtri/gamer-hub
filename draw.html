@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no" />
+<title>Gamer Hub - Draw Studio</title>
+<meta name="description" content="Draw Studio - a drawing app with neon brushes, undo, and a gallery that saves your art on your device. Made by Atharv Tripathi." />
+<link rel="stylesheet" href="style.css" />
+<style>
+  :root{ --bg:#0c0e1c; --panel:#161a30; --panel2:#1e2440; --border:rgba(255,255,255,.12); --cyan:#6ad0ff; --violet:#b06bff; }
+  body{ margin:0; min-height:100vh; min-height:100dvh; background:var(--bg); color:#eef0ff; display:flex; flex-direction:column; overflow:hidden; }
+  .topbar h1{ color:#fff; } .topbar .back-link{ background:rgba(255,255,255,.14); color:#fff; }
+  .toolbar{ display:flex; gap:8px; align-items:center; flex-wrap:wrap; padding:8px 12px; background:var(--panel); border-bottom:1px solid var(--border); }
+  .group{ display:flex; gap:5px; align-items:center; background:var(--panel2); padding:5px 7px; border-radius:12px; }
+  .tbtn{ font:inherit; width:40px; height:40px; border-radius:10px; border:1px solid transparent; background:rgba(255,255,255,.05); color:#eef0ff; cursor:pointer; font-size:1.15rem; display:grid; place-items:center; }
+  .tbtn:hover{ border-color:var(--cyan); } .tbtn.on{ background:var(--cyan); color:#07122a; }
+  .sw{ width:26px; height:26px; border-radius:50%; border:2px solid rgba(255,255,255,.3); cursor:pointer; padding:0; }
+  .sw.on{ border-color:#fff; transform:scale(1.15); }
+  input[type=color]{ width:40px; height:40px; border:none; background:none; padding:0; cursor:pointer; }
+  input[type=range]{ width:110px; accent-color:var(--cyan); }
+  .lbl{ font-size:.75rem; color:#99a0cc; }
+  .stage{ flex:1; position:relative; display:flex; align-items:center; justify-content:center; padding:10px; min-height:0; background:
+    linear-gradient(45deg,#0a0c18 25%,transparent 25%),linear-gradient(-45deg,#0a0c18 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#0a0c18 75%),linear-gradient(-45deg,transparent 75%,#0a0c18 75%);
+    background-size:28px 28px; background-position:0 0,0 14px,14px -14px,-14px 0; background-color:#0f1120; }
+  #pad{ background:#fff; border-radius:10px; box-shadow:0 10px 40px rgba(0,0,0,.5); touch-action:none; max-width:100%; max-height:100%; cursor:crosshair; }
+  /* gallery drawer */
+  #gallery{ position:fixed; inset:0; z-index:10; background:rgba(6,8,18,.86); backdrop-filter:blur(6px); display:none; flex-direction:column; padding:16px; }
+  #gallery.open{ display:flex; }
+  #gallery h2{ margin:.2em 0; }
+  .grid{ flex:1; overflow-y:auto; display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:12px; padding:6px; }
+  .art{ background:var(--panel); border:1px solid var(--border); border-radius:12px; overflow:hidden; display:flex; flex-direction:column; }
+  .art img{ width:100%; aspect-ratio:4/3; object-fit:cover; background:#fff; cursor:pointer; }
+  .art .row{ display:flex; gap:4px; padding:6px; }
+  .art .row button{ flex:1; font:inherit; font-size:.8rem; padding:6px; border-radius:8px; border:1px solid var(--border); background:var(--panel2); color:#eef0ff; cursor:pointer; }
+  .art .row button:hover{ border-color:var(--cyan); }
+  .empty{ color:#99a0cc; text-align:center; margin:auto; }
+  .prim{ background:linear-gradient(90deg,var(--cyan),var(--violet))!important; color:#07122a!important; border:none!important; font-weight:700; }
+  @media (max-width:560px){ .lbl{ display:none; } input[type=range]{ width:80px; } }
+</style>
+</head>
+<body>
+<div class="topbar">
+  <a class="back-link" href="index.html">← HUB</a>
+  <h1>🎨 DRAW STUDIO</h1>
+  <span class="spacer"></span>
+</div>
+
+<div class="toolbar">
+  <div class="group" id="tools">
+    <button class="tbtn on" data-tool="pen" title="Pen">✏️</button>
+    <button class="tbtn" data-tool="marker" title="Marker">🖊️</button>
+    <button class="tbtn" data-tool="neon" title="Neon glow">💡</button>
+    <button class="tbtn" data-tool="rainbow" title="Rainbow">🌈</button>
+    <button class="tbtn" data-tool="eraser" title="Eraser">🧽</button>
+  </div>
+  <div class="group" id="swatches"></div>
+  <div class="group"><input type="color" id="color" value="#ff4f6d" title="Custom colour"></div>
+  <div class="group"><span class="lbl">Size</span><input type="range" id="size" min="1" max="80" value="8"><span id="sizeV" class="lbl" style="min-width:2.2em">8</span></div>
+  <div class="group">
+    <button class="tbtn" id="undo" title="Undo">↩️</button>
+    <button class="tbtn" id="redo" title="Redo">↪️</button>
+    <button class="tbtn" id="clear" title="Clear">🗑️</button>
+  </div>
+  <div class="group">
+    <button class="tbtn prim" id="save" title="Save to gallery" style="width:auto;padding:0 12px">💾 Save</button>
+    <button class="tbtn" id="download" title="Download PNG">⬇️</button>
+    <button class="tbtn" id="openGal" title="My gallery">🖼️</button>
+  </div>
+</div>
+
+<div class="stage"><canvas id="pad"></canvas></div>
+
+<div id="gallery">
+  <div style="display:flex;align-items:center;gap:10px"><h2 style="flex:1">🖼️ My Gallery</h2><button class="tbtn prim" id="closeGal" style="width:auto;padding:0 14px">Done</button></div>
+  <div class="grid" id="galGrid"></div>
+</div>
+
+<script>
+// Draw Studio — a drawing app with neon brushes, undo/redo, and a gallery saved in localStorage (on this device).
+const pad = document.getElementById('pad'), ctx = pad.getContext('2d', { willReadFrequently: true });
+const SWATCHES = ['#ffffff','#000000','#ff4f6d','#ff9a3c','#ffd36b','#39d98a','#6ad0ff','#6a7bff','#b06bff','#ff6bd0'];
+let tool = 'pen', color = '#ff4f6d', size = 8, drawing = false, lastX = 0, lastY = 0, hue = 0;
+let undoStack = [], redoStack = [];
+
+// size the canvas to the stage, keeping drawing crisp
+function fitCanvas() {
+  const stage = document.querySelector('.stage'), pad2 = pad;
+  const maxW = stage.clientWidth - 20, maxH = stage.clientHeight - 20;
+  let w = Math.min(1280, maxW), h = w * 0.68;
+  if (h > maxH) { h = maxH; w = h / 0.68; }
+  // preserve current art across a resize
+  const prev = pad.width ? pad.toDataURL() : null;
+  pad.width = Math.round(w); pad.height = Math.round(h);
+  ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, pad.width, pad.height);
+  if (prev) { const im = new Image(); im.onload = () => ctx.drawImage(im, 0, 0, pad.width, pad.height); im.src = prev; }
+}
+addEventListener('resize', () => { clearTimeout(window._rt); window._rt = setTimeout(fitCanvas, 150); });
+
+function pushUndo() { try { undoStack.push(ctx.getImageData(0, 0, pad.width, pad.height)); if (undoStack.length > 25) undoStack.shift(); redoStack = []; } catch {} }
+function restore(data) { if (data) ctx.putImageData(data, 0, 0); }
+
+function pos(e) { const r = pad.getBoundingClientRect(); const p = e.touches ? e.touches[0] : e; return { x: (p.clientX - r.left) * pad.width / r.width, y: (p.clientY - r.top) * pad.height / r.height }; }
+function stroke(x, y) {
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.lineWidth = size;
+  ctx.globalCompositeOperation = tool === 'eraser' ? 'destination-out' : 'source-over';
+  let col = color;
+  if (tool === 'rainbow') { hue = (hue + 4) % 360; col = `hsl(${hue},90%,55%)`; }
+  ctx.globalAlpha = tool === 'marker' ? 0.28 : 1;
+  ctx.shadowBlur = 0; ctx.shadowColor = 'transparent';
+  if (tool === 'neon') { ctx.shadowBlur = size * 1.6; ctx.shadowColor = col; }
+  ctx.strokeStyle = tool === 'eraser' ? 'rgba(0,0,0,1)' : col;
+  ctx.beginPath(); ctx.moveTo(lastX, lastY); ctx.lineTo(x, y); ctx.stroke();
+  if (tool === 'neon') { ctx.shadowBlur = 0; ctx.beginPath(); ctx.moveTo(lastX, lastY); ctx.lineTo(x, y); ctx.strokeStyle = '#fff'; ctx.lineWidth = size * 0.4; ctx.stroke(); }
+  ctx.globalAlpha = 1; ctx.shadowBlur = 0;
+  lastX = x; lastY = y;
+}
+function start(e) { e.preventDefault(); pushUndo(); drawing = true; const p = pos(e); lastX = p.x; lastY = p.y; stroke(p.x + 0.1, p.y + 0.1); }
+function move(e) { if (!drawing) return; e.preventDefault(); const p = pos(e); stroke(p.x, p.y); }
+function end() { drawing = false; }
+pad.addEventListener('pointerdown', start); pad.addEventListener('pointermove', move);
+addEventListener('pointerup', end); pad.addEventListener('pointercancel', end);
+
+// toolbar
+document.querySelectorAll('#tools .tbtn').forEach(b => b.onclick = () => { tool = b.dataset.tool; document.querySelectorAll('#tools .tbtn').forEach(x => x.classList.toggle('on', x === b)); });
+const swWrap = document.getElementById('swatches');
+SWATCHES.forEach((c, i) => { const b = document.createElement('button'); b.className = 'sw' + (i === 2 ? ' on' : ''); b.style.background = c; b.onclick = () => { color = c; document.getElementById('color').value = c; if (tool === 'eraser') { tool = 'pen'; document.querySelectorAll('#tools .tbtn').forEach(x => x.classList.toggle('on', x.dataset.tool === 'pen')); } document.querySelectorAll('.sw').forEach(x => x.classList.toggle('on', x === b)); }; swWrap.appendChild(b); });
+document.getElementById('color').oninput = e => { color = e.target.value; document.querySelectorAll('.sw').forEach(x => x.classList.remove('on')); };
+const sizeR = document.getElementById('size'); sizeR.oninput = () => { size = +sizeR.value; document.getElementById('sizeV').textContent = size; };
+document.getElementById('undo').onclick = () => { if (!undoStack.length) return; redoStack.push(ctx.getImageData(0,0,pad.width,pad.height)); restore(undoStack.pop()); };
+document.getElementById('redo').onclick = () => { if (!redoStack.length) return; undoStack.push(ctx.getImageData(0,0,pad.width,pad.height)); restore(redoStack.pop()); };
+document.getElementById('clear').onclick = () => { if (!confirm('Clear the whole canvas?')) return; pushUndo(); ctx.globalCompositeOperation = 'source-over'; ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, pad.width, pad.height); };
+document.getElementById('download').onclick = () => { const a = document.createElement('a'); a.download = 'my-art-' + Date.now() + '.png'; a.href = pad.toDataURL('image/png'); a.click(); };
+
+// gallery (localStorage)
+const GKEY = 'gamerhub_draw_gallery';
+const getGal = () => { try { return JSON.parse(localStorage.getItem(GKEY) || '[]'); } catch { return []; } };
+const setGal = g => { try { localStorage.setItem(GKEY, JSON.stringify(g)); } catch { alert('Storage is full — delete some old drawings to save new ones.'); } };
+document.getElementById('save').onclick = () => {
+  const g = getGal(); const thumb = pad.toDataURL('image/jpeg', 0.7);
+  g.push({ id: Date.now(), img: thumb }); setGal(g);
+  const s = document.getElementById('save'); const t = s.textContent; s.textContent = '✓ Saved!'; setTimeout(() => s.textContent = t, 1200);
+};
+document.getElementById('openGal').onclick = () => { renderGal(); document.getElementById('gallery').classList.add('open'); };
+document.getElementById('closeGal').onclick = () => document.getElementById('gallery').classList.remove('open');
+function renderGal() {
+  const grid = document.getElementById('galGrid'), g = getGal();
+  grid.innerHTML = g.length ? '' : '<div class="empty">No saved drawings yet.<br>Draw something and tap 💾 Save!</div>';
+  g.slice().reverse().forEach(item => {
+    const d = document.createElement('div'); d.className = 'art';
+    d.innerHTML = `<img src="${item.img}" alt="saved art"><div class="row"><button class="load">Open</button><button class="del">Delete</button></div>`;
+    d.querySelector('img').onclick = d.querySelector('.load').onclick = () => { loadArt(item.img); document.getElementById('gallery').classList.remove('open'); };
+    d.querySelector('.del').onclick = () => { if (!confirm('Delete this drawing?')) return; setGal(getGal().filter(x => x.id !== item.id)); renderGal(); };
+    grid.appendChild(d);
+  });
+}
+function loadArt(src) { pushUndo(); const im = new Image(); im.onload = () => { ctx.globalCompositeOperation = 'source-over'; ctx.fillStyle = '#fff'; ctx.fillRect(0,0,pad.width,pad.height); ctx.drawImage(im, 0, 0, pad.width, pad.height); }; im.src = src; }
+
+fitCanvas();
+</script>
+<link rel="stylesheet" href="landscape.css" />
+</body>
+</html>
