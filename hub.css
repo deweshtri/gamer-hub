@@ -87,3 +87,15 @@ body.modern .wrap{ max-width:1180px; margin:0 auto; padding:0 18px 48px; }
 
 footer.modern{ text-align:center; color:var(--muted); font-size:.85rem; padding:26px 0 40px; }
 footer.modern a{ color:var(--accent); }
+
+/* ---- studio button (leads to the New & Studio page) ---- */
+.studio-btn{ display:flex; align-items:center; gap:16px; padding:16px 20px; border-radius:20px; text-decoration:none; color:#fff; margin-bottom:16px;
+  background:linear-gradient(100deg,#6a3bd0,#b06bff 55%,#6ad0ff); box-shadow:var(--shadow); border:1px solid var(--border); transition:transform .15s; position:relative; overflow:hidden; }
+.studio-btn:hover{ transform:translateY(-2px); }
+.studio-btn .ico{ font-size:2.4rem; filter:drop-shadow(0 3px 5px rgba(0,0,0,.3)); animation:spark 2.4s infinite; }
+@keyframes spark{ 50%{ transform:scale(1.15) rotate(8deg); } }
+.studio-btn .tag{ font-size:.68rem; font-weight:800; letter-spacing:2px; background:rgba(255,255,255,.22); padding:3px 9px; border-radius:99px; }
+.studio-btn h3{ font-family:'Outfit',sans-serif; margin:5px 0 2px; font-size:clamp(1.05rem,3.2vw,1.4rem); }
+.studio-btn p{ margin:0; opacity:.92; font-size:.9rem; }
+.studio-btn .go{ margin-left:auto; font-weight:800; white-space:nowrap; }
+@media (max-width:560px){ .studio-btn .go{ display:none; } .studio-btn p{ display:none; } }
