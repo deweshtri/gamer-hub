@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <script src="pause.js?v=2"></script>
-<script src="music.js?v=1" data-theme="ninja"></script>
+<script src="music.js?v=2" data-theme="runner"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no" />
 <title>Gamer Hub - Neon Runner</title>
 <meta name="description" content="Neon Runner - a Mario-style 2D platformer. Run, jump, hit ? blocks for coins, grab a power-up, stomp goombas, dodge pipes and reach the flagpole across 3 levels. Made by Atharv Tripathi." />
@@ -120,7 +120,7 @@ function parse(str) {
   if (!player) player = mkPlayer(T, T);
   cam = { x:0, y:0 };
 }
-function mkPlayer(x, y) { return { x, y, w:26, h:38, vx:0, vy:0, grounded:false, face:1, inv:0, big:false }; }
+function mkPlayer(x, y) { return { x, y, w:26, h:38, vx:0, vy:0, grounded:false, face:1, inv:0, big:false, squash:0, step:0 }; }
 const solid = c => '=#n?'.includes(c);
 const tile = (tx, ty) => (tx<0||ty<0||tx>=cols||ty>=rows) ? '' : lvl[ty][tx];
 const at = (wx, wy) => tile(Math.floor(wx/T), Math.floor(wy/T));
@@ -133,6 +133,7 @@ function pop(x, y, txt, col) { popups.push({ x, y, txt, col, life:40 }); }
 function spawn(x, y, col, n) { for (let i=0;i<n;i++) particles.push({ x, y, vx:(Math.random()-.5)*5, vy:(Math.random()-.5)*5-2, life:22+Math.random()*16, col }); }
 function hurt() {
   if (player.inv > 0) return;
+  sfx('hurt');
   if (player.big) { player.big = false; player.inv = 80; player.h = 38; spawn(player.x, player.y, '#ff8', 12); return; }
   lives--; $('lives').textContent = Math.max(0, lives);
   if (lives <= 0) { state = 'dead'; over('💀 GAME OVER', `You collected ${totalCoins} coins. Try again!`, '↻ RESTART', () => { lives=3; totalCoins=0; $('lives').textContent=3; startLevel(0); }); }
@@ -146,11 +147,13 @@ function update() {
   if (L) { player.vx -= 0.7; player.face = -1; } if (R) { player.vx += 0.7; player.face = 1; }
   if (!L && !R) player.vx *= 0.8;
   player.vx = Math.max(-5.4, Math.min(5.4, player.vx));
-  if (J && player.grounded) { player.vy = -12.8; player.grounded = false; }
+  if (J && player.grounded) { player.vy = -12.8; player.grounded = false; sfx('jump'); }
   if (!J && player.vy < -5) player.vy = -5;
   player.vy = Math.min(16, player.vy + 0.66);
   moveX(); moveY();
   if (player.inv > 0) player.inv--;
+  player.squash *= 0.8;
+  if (player.grounded && Math.abs(player.vx) > 0.6) player.step += Math.abs(player.vx) * 0.06; else player.step = 0;
   if (at(player.x+player.w/2, player.y+player.h-3) === 'x' || player.y > rows*T + 160) hurt();
   if (at(player.x+player.w/2, player.y+player.h+2) === '^') { player.vy = -17.5; spawn(player.x+player.w/2, player.y+player.h, '#8fe', 10); }
 
@@ -161,17 +164,17 @@ function update() {
     b.x += b.vx;
     if (isSolid(b.x+(b.vx>0?b.w+2:-2), b.y+b.h/2) || !isSolid(b.x+(b.vx>0?b.w+2:-2), b.y+b.h+6)) b.vx *= -1;
     b.y += 3; let ty = Math.floor((b.y+b.h)/T); if (solid(tile(Math.floor((b.x+b.w/2)/T), ty))) b.y = ty*T - b.h;
-    if (hit(player, b)) { if (player.vy > 2 && player.y+player.h-b.y < 24) { b.alive = false; player.vy = -9; totalCoins+=0; spawn(b.x+b.w/2, b.y, '#f6c', 12); pop(b.x, b.y, 'STOMP!', '#ffd84a'); } else hurt(); } }
+    if (hit(player, b)) { if (player.vy > 2 && player.y+player.h-b.y < 24) { b.alive = false; player.vy = -9; spawn(b.x+b.w/2, b.y, '#f6c', 12); pop(b.x, b.y, 'STOMP!', '#ffd84a'); sfx('stomp'); } else hurt(); } }
 
   for (const it of items) { it.vy = Math.min(10, it.vy+0.5); it.x += it.vx; it.vy; it.y += it.vy;
     if (isSolid(it.x+(it.vx>0?it.w:0), it.y+it.h/2)) it.vx *= -1;
     let ty = Math.floor((it.y+it.h)/T); if (solid(tile(Math.floor((it.x+it.w/2)/T), ty))) { it.y = ty*T - it.h; it.vy = 0; }
-    if (hit(player, it)) { it.got = true; player.big = true; player.inv = 30; spawn(it.x, it.y, '#f66', 16); pop(player.x, player.y-10, 'POWER UP!', '#5dff9e'); } }
+    if (hit(player, it)) { it.got = true; player.big = true; player.inv = 30; spawn(it.x, it.y, '#f66', 16); pop(player.x, player.y-10, 'POWER UP!', '#5dff9e'); sfx('power'); } }
   items = items.filter(i => !i.got && i.y < rows*T+100);
 
   if (flagX && player.x+player.w > flagX && player.x < flagX+T) {
     if (lvi < LEVELS.length-1) { spawn(player.x, player.y, '#39ff14', 20); startLevel(lvi+1); }
-    else { state = 'win'; over('🏆 YOU WIN!', `You beat all 3 worlds with ${totalCoins} coins! Legend.`, '↻ PLAY AGAIN', () => { lives=3; totalCoins=0; $('lives').textContent=3; startLevel(0); }); }
+    else { state = 'win'; sfx('win'); over('🏆 YOU WIN!', `You beat all 3 worlds with ${totalCoins} coins! Legend.`, '↻ PLAY AGAIN', () => { lives=3; totalCoins=0; $('lives').textContent=3; startLevel(0); }); }
   }
   // smooth camera follow
   const tgt = Math.max(0, Math.min(cols*T - VW, player.x + player.w/2 - VW*0.42));
@@ -181,7 +184,7 @@ function update() {
   for (const p of popups) { p.y -= 1; p.life--; }
   popups = popups.filter(p => p.life > 0);
 }
-function getCoin(x, y) { totalCoins++; $('coins').textContent = totalCoins; spawn(x, y, '#ffd84a', 8); }
+function getCoin(x, y) { totalCoins++; $('coins').textContent = totalCoins; spawn(x, y, '#ffd84a', 8); sfx('coin'); }
 function hit(a, b) { return a.x < b.x+b.w && a.x+a.w > b.x && a.y < b.y+b.h && a.y+a.h > b.y; }
 function moveX() {
   player.x += player.vx; const d = player.vx > 0 ? 1 : -1;
@@ -192,7 +195,7 @@ function moveY() {
   player.y += player.vy; player.grounded = false;
   if (player.vy >= 0) {
     for (const ex of [4, player.w/2, player.w-4]) { const foot = player.y+player.h;
-      if (isSolid(player.x+ex, foot) || (isPlat(player.x+ex, foot) && (player.y+player.h-player.vy) <= Math.floor(foot/T)*T)) { player.y = Math.floor(foot/T)*T - player.h - 0.1; player.vy = 0; player.grounded = true; } }
+      if (isSolid(player.x+ex, foot) || (isPlat(player.x+ex, foot) && (player.y+player.h-player.vy) <= Math.floor(foot/T)*T)) { if (player.vy > 7) { player.squash = 1; } player.y = Math.floor(foot/T)*T - player.h - 0.1; player.vy = 0; player.grounded = true; } }
   } else {
     for (const ex of [4, player.w/2, player.w-4]) { const head = player.y;
       if (isSolid(player.x+ex, head)) { const tx = Math.floor((player.x+ex)/T), ty = Math.floor(head/T);
@@ -206,6 +209,17 @@ function bumpBlock(tx, ty) {
   lvl[ty][tx] = 'u';  // used block
   spawn(tx*T+T/2, ty*T, '#ffd', 8);
 }
+
+// ---------- sound effects (tiny original Web Audio blips) ----------
+let SAC=null;
+function sfx(type){ try{ SAC=SAC||new (window.AudioContext||window.webkitAudioContext)(); if(SAC.state==='suspended')SAC.resume(); const t=SAC.currentTime, o=SAC.createOscillator(), g=SAC.createGain(); o.connect(g); g.connect(SAC.destination);
+  if(type==='jump'){ o.type='square'; o.frequency.setValueAtTime(320,t); o.frequency.exponentialRampToValueAtTime(720,t+0.12); g.gain.setValueAtTime(0.18,t); g.gain.exponentialRampToValueAtTime(0.001,t+0.16); o.start(t); o.stop(t+0.17); }
+  else if(type==='coin'){ o.type='square'; o.frequency.setValueAtTime(988,t); o.frequency.setValueAtTime(1319,t+0.05); g.gain.setValueAtTime(0.16,t); g.gain.exponentialRampToValueAtTime(0.001,t+0.18); o.start(t); o.stop(t+0.2); }
+  else if(type==='stomp'){ o.type='square'; o.frequency.setValueAtTime(220,t); o.frequency.exponentialRampToValueAtTime(70,t+0.14); g.gain.setValueAtTime(0.2,t); g.gain.exponentialRampToValueAtTime(0.001,t+0.16); o.start(t); o.stop(t+0.17); }
+  else if(type==='power'){ o.type='square'; [523,659,784,1047].forEach((f,i)=>o.frequency.setValueAtTime(f,t+i*0.07)); g.gain.setValueAtTime(0.18,t); g.gain.exponentialRampToValueAtTime(0.001,t+0.32); o.start(t); o.stop(t+0.33); }
+  else if(type==='hurt'){ o.type='sawtooth'; o.frequency.setValueAtTime(440,t); o.frequency.exponentialRampToValueAtTime(90,t+0.3); g.gain.setValueAtTime(0.2,t); g.gain.exponentialRampToValueAtTime(0.001,t+0.32); o.start(t); o.stop(t+0.33); }
+  else if(type==='win'){ [523,659,784,1047,1319].forEach((f,i)=>{ const oo=SAC.createOscillator(),gg=SAC.createGain(); oo.type='square'; oo.frequency.value=f; oo.connect(gg); gg.connect(SAC.destination); gg.gain.setValueAtTime(0.0001,t+i*0.09); gg.gain.exponentialRampToValueAtTime(0.16,t+i*0.09+0.02); gg.gain.exponentialRampToValueAtTime(0.001,t+i*0.09+0.2); oo.start(t+i*0.09); oo.stop(t+i*0.09+0.22); }); }
+}catch(e){} }
 
 // ---------- render ----------
 function draw() {
@@ -249,16 +263,24 @@ function coin(g,x,y){ const r=9+Math.sin(time/6)*1.5; g.fillStyle='#ffd84a'; g.b
 function goomba(g,b){ g.fillStyle='#8a4b1a'; g.beginPath(); g.ellipse(b.x+b.w/2,b.y+b.h*0.4,b.w/2,b.h*0.42,0,0,6.3); g.fill(); g.fillStyle='#5a2e0e'; g.fillRect(b.x+4,b.y+b.h-8,b.w-8,8); g.fillStyle='#fff'; g.fillRect(b.x+7,b.y+10,7,8); g.fillRect(b.x+b.w-14,b.y+10,7,8); g.fillStyle='#000'; g.fillRect(b.x+9,b.y+13,3,4); g.fillRect(b.x+b.w-12,b.y+13,3,4); }
 function drawPlayer(g){
   if (player.inv>0 && Math.floor(time/4)%2) return;
-  const x=player.x, y=player.y, w=player.w, h=player.h, s=player.big?1.12:1, hh=h*s, yy=y-(hh-h);
-  // legs/overalls (blue), shirt (red cap character vibe, original)
-  g.fillStyle='#2a6cff'; g.fillRect(x, yy+hh*0.5, w, hh*0.5);
-  g.fillStyle='#ff4d4d'; g.fillRect(x, yy+hh*0.28, w, hh*0.26);
-  g.fillStyle='#ffd9a8'; g.fillRect(x+3, yy+hh*0.1, w-6, hh*0.2);    // face
-  g.fillStyle='#e23b3b'; g.fillRect(x-2, yy, w+4, hh*0.13);          // cap
-  g.fillStyle='#1a0a2a'; const ex = player.face>0 ? x+w-9 : x+5; g.fillRect(ex, yy+hh*0.14, 4, 5);  // eye
-  g.fillStyle='rgba(106,208,255,.4)'; g.fillRect(x-1, yy+hh-3, w+2, 3);
+  const sq = player.squash;
+  const w = player.w*(1+sq*0.22), base = player.big?1.12:1, hh = player.h*base*(1-sq*0.28);
+  const x = player.x - (w-player.w)/2, yy = player.y + player.h - hh;   // keep feet on the ground
+  const moving = player.grounded && Math.abs(player.vx)>0.6, air = !player.grounded;
+  // legs
+  g.fillStyle='#1f55d8';
+  if (air){ g.fillRect(x+2, yy+hh*0.78, w*0.4, hh*0.22); g.fillRect(x+w-2-w*0.4, yy+hh*0.72, w*0.4, hh*0.24); }
+  else { const o = moving ? Math.sin(player.step)*w*0.18 : 0; g.fillRect(x+2+o, yy+hh*0.8, w*0.38, hh*0.2); g.fillRect(x+w-2-w*0.38-o, yy+hh*0.8, w*0.38, hh*0.2); }
+  // overalls / body
+  g.fillStyle='#2a6cff'; g.fillRect(x, yy+hh*0.5, w, hh*0.34);
+  g.fillStyle='#ff4d4d'; g.fillRect(x, yy+hh*0.28, w, hh*0.26);                 // shirt
+  g.fillStyle='#1f55d8'; g.fillRect(x+w*0.4-2, yy+hh*0.3, 4, hh*0.24);          // strap
+  g.fillStyle='#ffd9a8'; g.fillRect(x+3, yy+hh*0.1, w-6, hh*0.2);              // face
+  g.fillStyle='#e23b3b'; g.fillRect(x-2, yy, w+4, hh*0.13);                     // cap
+  g.fillStyle='#b32a2a'; g.fillRect(player.face>0?x+w-6:x-2, yy+hh*0.08, 8, hh*0.05); // cap brim
+  g.fillStyle='#1a0a2a'; const ex = player.face>0 ? x+w-9 : x+5; g.fillRect(ex, yy+hh*0.14, 4, 5);
+  if (player.big){ g.fillStyle='rgba(93,255,158,.5)'; g.strokeStyle='rgba(93,255,158,.7)'; g.lineWidth=2; g.strokeRect(x-2, yy-2, w+4, hh+4); }
 }
-
 function fit() { const wrap = document.querySelector('.wrap'); const w = Math.min(innerWidth-8, wrap.clientHeight*VW/VH, 960); cv.style.width = w+'px'; cv.style.height = w*VH/VW+'px'; }
 addEventListener('resize', fit);
 function loop() { requestAnimationFrame(loop); update(); draw(); }
